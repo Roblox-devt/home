@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Interface Clone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght=600;700&family=Roboto:wght=400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #000000;
+            color: #FFFFFF;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Loading Screen Styles --- */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #FFFFFF;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+
+        .roblox-logo-load {
+            width: 100px;
+            height: 100px;
+            background-color: #000000;
+            transform: rotate(-15deg);
+            position: relative;
+            opacity: 0;
+            animation: fadeInLogo 1.5s ease forwards 0.5s;
+        }
+
+        .roblox-logo-load::after {
+            content: '';
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background-color: #FFFFFF;
+            top: 36px;
+            left: 36px;
+        }
+
+        @keyframes fadeInLogo {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* --- Main App Layout Styles --- */
+        .side-dock {
+            width: 90px;
+            background-color: #191B1D;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            border-right: 1px solid #2F3136;
+            justify-content: flex-start;
+            gap: 25px;
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            padding: 8px 0;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item.active .label {
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+        
+        .nav-item.active svg path,
+        .nav-item.active svg line,
+        .nav-item.active svg polyline {
+            stroke: #FFFFFF;
+        }
+        
+        .nav-item.active .avatar-circle {
+            border: 2px solid #FFFFFF;
+        }
+
+        .icon {
+            width: 28px;
+            height: 28px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-circle {
+            width: 28px;
+            height: 28px;
+            background-color: #A3A3A3;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid transparent;
+        }
+
+        .avatar-head {
+            width: 10px;
+            height: 10px;
+            background-color: #383838;
+            border-radius: 50%;
+            position: absolute;
+            top: 4px;
+        }
+
+        .avatar-body {
+            width: 18px;
+            height: 14px;
+            background-color: #383838;
+            border-radius: 6px 6px 0 0;
+            position: absolute;
+            bottom: -2px;
+        }
+
+        .label {
+            font-size: 11px;
+            font-weight: 500;
+            color: #BDC3C7;
+            text-align: center;
+        }
+
+        .nav-item:hover .label {
+            color: #FFFFFF;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            background-color: #0E1011;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .view-panel {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .view-panel.active-view {
+            display: flex;
+        }
+
+        .page-header {
+            padding: 40px 40px 25px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            position: relative;
+        }
+
+        .title-row {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .page-title {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        /* Home View Elements */
+        .profile-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-avatar {
+            width: 48px;
+            height: 48px;
+        }
+
+        .profile-avatar .avatar-head {
+            width: 16px;
+            height: 16px;
+            top: 8px;
+        }
+
+        .profile-avatar .avatar-body {
+            width: 32px;
+            height: 24px;
+            border-radius: 9px 9px 0 0;
+            bottom: -3px;
+        }
+
+        .username {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: #FFFFFF;
+        }
+
+        .friends-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .friends-title-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            width: max-content;
+        }
+
+        .friends-text {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .chevron-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chevron-icon svg {
+            width: 12px;
+            height: 18px;
+        }
+
+        .friends-interactive-row {
+            display: flex;
+            align-items: center; 
+            gap: 24px;
+        }
+
+        .button-with-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 120px;
+        }
+
+        .add-friend-btn {
+            width: 120px;
+            height: 120px;
+            background-color: #2F3136;
+            border: 3px solid #A3A3A3;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.2s ease;
+        }
+
+        .add-friend-btn:hover {
+            background-color: #3f4248;
+        }
+        
+        .add-friend-btn svg {
+            width: 44px;
+            height: 44px;
+        }
+
+        .btn-bottom-label {
+            font-size: 14px;
+            font-weight: 400;
+            color: #FFFFFF;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .friends-promo-text {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .friends-bold {
+            font-size: 14px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .friends-subtext {
+            font-size: 14px;
+            font-weight: 400;
+            color: #AAAEB3;
+            line-height: 1.4;
+        }
+
+        /* --- Charts Dropdowns --- */
+        .dropdown-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+            flex-wrap: wrap;
+        }
+
+        .select-container {
+            position: relative;
+            width: 220px;
+        }
+
+        .white-dropdown {
+            width: 100%;
+            padding: 12px 40px 12px 16px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #000000;
+            background-color: #FFFFFF;
+            border: 1px solid #FFFFFF;
+            border-radius: 6px;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            outline: none;
+            transition: background-color 0.2s ease;
+        }
+
+        .white-dropdown:hover {
+            background-color: #EAEAEA;
+        }
+
+        .white-dropdown option {
+            background-color: #FFFFFF;
+            color: #000000;
+        }
+
+        .select-container::after {
+            content: '';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-30%) rotate(45deg);
+            width: 6px;
+            height: 6px;
+            border-right: 2px solid #000000;
+            border-bottom: 2px solid #000000;
+            pointer-events: none;
+        }
+
+        /* --- Charts Categories Shelf Layout Blocks --- */
+        .charts-shelves-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            margin-top: 25px;
+            width: 100%;
+        }
+
+        .trending-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            width: 100%;
+        }
+
+        .carousel-outer-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .games-grid-display {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 20px;
+            margin-top: 5px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            width: 100%;
+            padding-bottom: 10px;
+            padding-left: 2px;
+            padding-right: 2px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .games-grid-display::-webkit-scrollbar {
+            display: none;
+        }
+        .games-grid-display {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .game-item-card {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+            cursor: pointer;
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .game-thumbnail-frame {
+            width: 150px;
+            height: 150px;
+            background-color: #191B1D;
+            border: 1px solid #2F3136;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            transition: background-color 0.2s ease;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .game-item-card:hover .game-thumbnail-frame {
+            background-color: #25282B;
+        }
+
+        .game-title-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: #FFFFFF;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-left: 2px;
+        }
+
+        .game-stats-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-left: 2px;
+        }
+
+        .stat-indicator-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 14px;
+        }
+
+        .stat-label-value {
+            font-size: 12px;
+            font-weight: 500;
+            color: #AAAEB3;
+        }
+
+        .carousel-nav-btn {
+            position: absolute;
+            top: 75px;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background-color: rgba(25, 27, 29, 0.9);
+            border: 1px solid #2F3136;
+            border-radius: 50%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+        }
+
+        .carousel-nav-btn:hover {
+            background-color: #2F3136;
+        }
+
+        .carousel-nav-btn.left-btn {
+            left: -15px;
+        }
+
+        .carousel-nav-btn.right-btn {
+            right: -15px;
+        }
+
+        .carousel-nav-btn svg {
+            width: 10px;
+            height: 16px;
+        }
+
+        .carousel-outer-wrapper:hover .carousel-nav-btn.desktop-active {
+            opacity: 1;
+        }
+
+        .content-body {
+            padding: 40px;
+        }
+
+        .placeholder-card {
+            background-color: #191B1D;
+            border: 1px solid #2F3136;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 600px;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        p {
+            color: #AAAEB3;
+            line-height: 1.6;
+        }
+
+        /* =========================================================================
+           --- AVATAR ENGINE WORKSPACE SYSTEM LAYOUTS ---
+           ========================================================================= */
+        .avatar-workspace {
+            display: flex;
+            gap: 40px;
+            flex-wrap: nowrap;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .avatar-editor-column {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .editor-primary-nav {
+            width: 100%;
+            background-color: #191B1D;
+            border: 1px solid #2F3136;
+            border-radius: 12px;
+            padding: 6px;
+        }
+
+        .editor-tab-strip {
+            display: flex;
+            width: 100%;
+            gap: 6px;
+        }
+
+        .editor-tab-button {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: #AAAEB3;
+            background-color: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .editor-tab-button:hover {
+            color: #FFFFFF;
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .editor-tab-button.selected-subtab {
+            color: #FFFFFF;
+            background-color: #3a3d43;
+        }
+
+        .avatar-wardrobe-container {
+            background-color: #191B1D;
+            border: 1px solid #2F3136;
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            height: 480px;
+            overflow-y: auto;
+        }
+
+        .wardrobe-category-strip {
+            display: flex;
+            width: 100%;
+            border-bottom: 2px solid #2F3136;
+            padding-bottom: 6px;
+            gap: 10px;
+            overflow-x: auto;
+            flex-shrink: 0;
+        }
+        
+        .wardrobe-category-strip::-webkit-scrollbar {
+            height: 4px;
+        }
+        .wardrobe-category-strip::-webkit-scrollbar-thumb {
+            background-color: #3a3d43;
+            border-radius: 2px;
+        }
+
+        .category-tab-btn {
+            padding: 6px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #AAAEB3;
+            cursor: pointer;
+            white-space: nowrap;
+            border-radius: 6px;
+            transition: color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .category-tab-btn:hover {
+            color: #FFFFFF;
+            background-color: rgba(255,255,255,0.02);
+        }
+
+        .category-tab-btn.active-category {
+            color: #FFFFFF;
+            background-color: #3a3d43;
+        }
+
+        /* --- Nested Sub Tab Styling Bar --- */
+        .wardrobe-subcategory-strip {
+            display: none;
+            width: 100%;
+            gap: 8px;
+            overflow-x: auto;
+            flex-shrink: 0;
+            padding-bottom: 4px;
+        }
+
+        .wardrobe-subcategory-strip.active-substrip {
+            display: flex;
+        }
+
+        .sub-tab-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #AAAEB3;
+            background-color: rgba(255, 255, 255, 0.04);
+            border: 1px solid #2F3136;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .sub-tab-btn:hover {
+            color: #FFFFFF;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .sub-tab-btn.active-subtab {
+            color: #0084ff;
+            background-color: rgba(0, 132, 255, 0.1);
+            border-color: #0084ff;
+            font-weight: 700;
+        }
+
+        .market-custom-root-view {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .market-custom-root-view.active-root {
+            display: flex;
+        }
+
+        .wardrobe-content-pane {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .wardrobe-content-pane.active-pane {
+            display: flex;
+        }
+
+        .pane-inner-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FFFFFF;
+        }
+
+        /* Header layout row supporting Title & Advanced context toggle text elements side-by-side */
+        .pane-header-flex-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .advanced-toggle-text-btn {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0084ff;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: background-color 0.15s;
+        }
+        
+        .advanced-toggle-text-btn:hover {
+            background-color: rgba(0, 132, 255, 0.15);
+            color: #33a3ff;
+        }
+
+        /* Multi column screen partition layout wrapper for the advanced workspace context panels */
+        .advanced-skin-split-viewport {
+            display: flex;
+            width: 100%;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        /* Left aligned collection containing Radio Circle components wrappers */
+        .advanced-radio-tabs-column {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 115px;
+            flex-shrink: 0;
+            padding-top: 4px;
+        }
+
+        .radio-tab-row-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        /* Hollow outer circle frame component styling rules */
+        .hollow-radio-circle {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #FFFFFF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: transparent;
+            flex-shrink: 0;
+            transition: border-color 0.15s;
+        }
+
+        .radio-tab-row-item:hover .hollow-radio-circle {
+            border-color: #0084ff;
+        }
+
+        /* Smaller internal fully solid white filling node display tracker rules */
+        .solid-inner-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #FFFFFF;
+            border-radius: 50%;
+            display: none;
+        }
+
+        .radio-tab-row-item.selected-radio .solid-inner-dot {
+            display: block;
+        }
+        
+        .radio-tab-row-item.selected-radio .hollow-radio-circle {
+            border-color: #0084ff;
+        }
+
+        .radio-item-text-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #AAAEB3;
+            white-space: nowrap;
+            transition: color 0.15s;
+        }
+
+        .radio-tab-row-item.selected-radio .radio-item-text-label {
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+
+        /* Fixed Grid Organization System (Display in Rows of 4) */
+        .wardrobe-item-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 100%;
+        }
+
+        /* Overriding Grid Setup for Skin Circles Tab explicitly to hold 9 columns */
+        .wardrobe-item-grid.skin-circles-layout {
+            grid-template-columns: repeat(9, 1fr);
+            gap: 10px;
+        }
+
+        /* Overriding Grid Layout variant matching the advanced skin 7-column allocation specs */
+        .wardrobe-item-grid.skin-advanced-layout {
+            grid-template-columns: repeat(7, 1fr);
+            gap: 9px;
+            flex-grow: 1;
+        }
+
+        .wardrobe-box {
+            aspect-ratio: 1;
+            background-color: #2F3136;
+            border: 2px solid #A3A3A3;
+            border-radius: 8px;
+            cursor: pointer;
+            position: relative;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 4px;
+        }
+
+        .wardrobe-box:hover {
+            border-color: #FFFFFF;
+        }
+
+        .wardrobe-box.equipped-item {
+            border-color: #0084ff;
+            background-color: #242b35;
+        }
+
+        /* Circular Shape Variant styling rules */
+        .wardrobe-box.circle-swatch {
+            border-radius: 50%;
+            border-width: 3px;
+            padding: 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        .wardrobe-box.circle-swatch.equipped-item {
+            border-color: #ffffff;
+            box-shadow: 0 0 10px #0084ff, inset 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        .wardrobe-box-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: #AAAEB3;
+            text-align: center;
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        /* Slider Control Panel Bracket Elements layout system rules */
+        .slider-control-dock-panel {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid #2F3136;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .slider-labels-flex-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 500;
+            color: #AAAEB3;
+        }
+
+        .custom-vibrancy-slider-input {
+            width: 100%;
+            appearance: none;
+            -webkit-appearance: none;
+            background: #2F3136;
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .custom-vibrancy-slider-input::-webkit-slider-thumb {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #0084ff;
+            transition: transform 0.1s, background-color 0.1s;
+        }
+
+        .custom-vibrancy-slider-input::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #33a3ff;
+        }
+
+        /* Special Add/Edit Avatar Action Button Widget styling */
+        .add-avatar-special-btn {
+            border: 2px dashed #A3A3A3;
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .add-avatar-special-btn:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-style: solid;
+        }
+
+        .add-avatar-special-btn svg {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 2px;
+        }
+
+        .add-avatar-special-btn span {
+            font-size: 12px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        /* --- Interactive Avatar Naming Dialog Overlay System --- */
+        .modal-view-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.75);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s;
+        }
+
+        .modal-view-overlay.display-modal {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .naming-dialog-card {
+            background-color: #191B1D;
+            border: 1px solid #2F3136;
+            border-radius: 12px;
+            width: 340px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-title-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #FFFFFF;
+            text-align: center;
+        }
+
+        .dialog-input-box {
+            width: 100%;
+            padding: 12px;
+            background-color: #0E1011;
+            border: 1px solid #2F3136;
+            border-radius: 6px;
+            color: #FFFFFF;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .dialog-input-box:focus {
+            border-color: #0084ff;
+        }
+
+        .dialog-action-row {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .dialog-btn {
+            flex: 1;
+            padding: 12px 0;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            outline: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .dialog-btn:hover {
+            opacity: 0.9;
+        }
+
+        .dialog-btn-cancel {
+            background-color: #3a3d43;
+            color: #FFFFFF;
+        }
+
+        .dialog-btn-add {
+            background-color: #0084ff;
+            color: #FFFFFF;
+        }
+
+        /* 3D Viewport Column Area Placing */
+        .avatar-viewport-container {
+            width: 450px;
+            height: 520px;
+            background-color: #0b0b0b;
+            border: 1px solid #2F3136;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="modal-view-overlay" id="avatar-naming-modal">
+        <div class="naming-dialog-card">
+            <div class="modal-title-text">Enter Avatar Name</div>
+            <input type="text" class="dialog-input-box" id="avatar-name-input" placeholder="Outfit name..." autocomplete="off" maxlength="18">
+            <div class="dialog-action-row">
+                <button class="dialog-btn dialog-btn-cancel" onclick="closeAvatarNamingOverlay()">Cancel</button>
+                <button class="dialog-btn dialog-btn-add" onclick="submitSaveNewAvatarOutfit()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loading-screen">
+        <div class="roblox-logo-load"></div>
+    </div>
+
+    <div class="side-dock">
+        <div class="nav-item active" id="tab-home" onclick="switchView('home')">
+            <div class="icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#BDC3C7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </div>
+            <span class="label">Home</span>
+        </div>
+
+        <div class="nav-item" id="tab-charts" onclick="switchView('charts')">
+            <div class="icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#BDC3C7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+            </div>
+            <span class="label">Charts</span>
+        </div>
+
+        <div class="nav-item" id="tab-avatar" onclick="switchView('avatar')">
+            <div class="icon">
+                <div class="avatar-circle">
+                    <div class="avatar-head"></div>
+                    <div class="avatar-body"></div>
+                </div>
+            </div>
+            <span class="label">Avatar</span>
+        </div>
+
+        <div class="nav-item">
+            <div class="icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#BDC3C7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </div>
+            <span class="label">Party</span>
+        </div>
+
+        <div class="nav-item">
+            <div class="icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#BDC3C7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </div>
+            <span class="label">More</span>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="view-home" class="view-panel active-view">
+            <div class="page-header">
+                <div class="title-row">
+                    <h1 class="page-title">Home</h1>
+                </div>
+                <div class="profile-row">
+                    <div class="avatar-circle profile-avatar">
+                        <div class="avatar-head"></div>
+                        <div class="avatar-body"></div>
+                    </div>
+                    <div class="username">Player</div>
+                </div>
+                <div class="friends-section">
+                    <div class="friends-title-container">
+                        <span class="friends-text">Friends (0)</span>
+                        <div class="chevron-icon">
+                            <svg viewBox="0 0 10 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M2 2L8 8L2 14" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="friends-interactive-row">
+                        <div class="button-with-label">
+                            <div class="add-friend-btn">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 5V19M5 12H19" stroke="#A3A3A3" stroke-width="3.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <span class="btn-bottom-label">Add Friends</span>
+                        </div>
+                        <div class="friends-promo-text">
+                            <span class="friends-bold">Friends make Roblox fun!</span>
+                            <span class="friends-subtext">Connect with friends you already know or discover new ones.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-body">
+                <div class="placeholder-card">
+                    <h2>Activity Feed</h2>
+                    <p>This is your home space. The user profile information and primary navigation header have been implemented using Open Sans typography to match the layout specifications.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-charts" class="view-panel">
+            <div class="page-header">
+                <div class="title-row">
+                    <h1 class="page-title">Charts</h1>
+                </div>
+                <div class="dropdown-row">
+                    <div class="select-container">
+                        <select class="white-dropdown device-select">
+                            <option value="All devices">All devices</option>
+                            <option value="Computer">Computer</option>
+                            <option value="Standard Phone">Standard Phone</option>
+                            <option value="Standard Tablet">Standard Tablet</option>
+                        </select>
+                    </div>
+                    <div class="select-container">
+                        <select class="white-dropdown device-select">
+                            <option value="All devices">All devices</option>
+                            <option value="Computer">Computer</option>
+                            <option value="Standard Phone">Standard Phone</option>
+                            <option value="Standard Tablet">Standard Tablet</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="charts-shelves-container" id="all-charts-shelves"></div>
+            </div>
+            <div class="content-body">
+                <div class="placeholder-card">
+                    <h2>Platform Statistics</h2>
+                    <p>Experience data charts view module. Use the hardware classification filtering matrices above to switch indices calculations metrics instantly.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-avatar" class="view-panel">
+            <div class="content-body">
+                <div class="avatar-workspace">
+                    
+                    <div class="avatar-editor-column">
+                        
+                        <div class="editor-primary-nav">
+                            <div class="editor-tab-strip">
+                                <div class="editor-tab-button" id="subtab-marketplace" onclick="switchEditorPrimaryTab('marketplace')">Marketplace</div>
+                                <div class="editor-tab-button selected-subtab" id="subtab-customize" onclick="switchEditorPrimaryTab('customize')">Customize</div>
+                            </div>
+                        </div>
+
+                        <div class="avatar-wardrobe-container">
+                            
+                            <div class="market-custom-root-view" id="root-view-marketplace">
+                                <div class="wardrobe-category-strip">
+                                    <div class="category-tab-btn active-category" id="m-cat-all" onclick="switchMarketplaceSubTab('all')">All</div>
+                                    <div class="category-tab-btn" id="m-cat-avatars" onclick="switchMarketplaceSubTab('avatars')">Avatars</div>
+                                    <div class="category-tab-btn" id="m-cat-body" onclick="switchMarketplaceSubTab('body')">Body</div>
+                                    <div class="category-tab-btn" id="m-cat-clothing" onclick="switchMarketplaceSubTab('clothing')">Clothing</div>
+                                    <div class="category-tab-btn" id="m-cat-accessories" onclick="switchMarketplaceSubTab('accessories')">Accessories</div>
+                                </div>
+
+                                <div class="wardrobe-content-pane active-pane" id="m-pane-content">
+                                    <div class="pane-inner-title" id="m-pane-title">All Items</div>
+                                    <div class="wardrobe-item-grid">
+                                        <div class="wardrobe-box" style="background-color: #242629;"></div>
+                                        <div class="wardrobe-box" style="background-color: #242629;"></div>
+                                        <div class="wardrobe-box" style="background-color: #242629;"></div>
+                                        <div class="wardrobe-box" style="background-color: #242629;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="market-custom-root-view active-root" id="root-view-customize">
+                                
+                                <div class="wardrobe-category-strip">
+                                    <div class="category-tab-btn active-category" id="c-cat-all" onclick="switchCustomizeSubTab('all')">All</div>
+                                    <div class="category-tab-btn" id="c-cat-avatars" onclick="switchCustomizeSubTab('avatars')">Avatars</div>
+                                    <div class="category-tab-btn" id="c-cat-body" onclick="switchCustomizeSubTab('body')">Body</div>
+                                    <div class="category-tab-btn" id="c-cat-clothing" onclick="switchCustomizeSubTab('clothing')">Clothing</div>
+                                    <div class="category-tab-btn" id="c-cat-accessories" onclick="switchCustomizeSubTab('accessories')">Accessories</div>
+                                </div>
+
+                                <div class="wardrobe-subcategory-strip" id="substrip-body">
+                                    <div class="sub-tab-btn" id="sub-body-fullbody" onclick="switchGranularSubCategory('body', 'fullbody')">Full Body</div>
+                                    <div class="sub-tab-btn" id="sub-body-hair" onclick="switchGranularSubCategory('body', 'hair')">Hair</div>
+                                    <div class="sub-tab-btn" id="sub-body-head" onclick="switchGranularSubCategory('body', 'head')">Head</div>
+                                    <div class="sub-tab-btn" id="sub-body-face" onclick="switchGranularSubCategory('body', 'face')">Face</div>
+                                    <div class="sub-tab-btn" id="sub-body-build" onclick="switchGranularSubCategory('body', 'build')">Build</div>
+                                    <div class="sub-tab-btn active-subtab" id="sub-body-skin" onclick="switchGranularSubCategory('body', 'skin')">Skin</div>
+                                </div>
+
+                                <div class="wardrobe-subcategory-strip" id="substrip-clothing">
+                                    <div class="sub-tab-btn active-subtab" id="sub-clothing-shirts" onclick="switchGranularSubCategory('clothing', 'shirts')">Shirts</div>
+                                    <div class="sub-tab-btn" id="sub-clothing-pants" onclick="switchGranularSubCategory('clothing', 'pants')">Pants</div>
+                                    <div class="sub-tab-btn" id="sub-clothing-tshirts" onclick="switchGranularSubCategory('clothing', 'tshirts')">T-Shirts</div>
+                                </div>
+
+                                <div class="wardrobe-subcategory-strip" id="substrip-accessories">
+                                    <div class="sub-tab-btn active-subtab" id="sub-accessories-head" onclick="switchGranularSubCategory('accessories', 'head')">Head</div>
+                                    <div class="sub-tab-btn" id="sub-accessories-face" onclick="switchGranularSubCategory('accessories', 'face')">Face</div>
+                                    <div class="sub-tab-btn" id="sub-accessories-neck" onclick="switchGranularSubCategory('accessories', 'neck')">Neck</div>
+                                    <div class="sub-tab-btn" id="sub-accessories-back" onclick="switchGranularSubCategory('accessories', 'back')">Back</div>
+                                    <div class="sub-tab-btn" id="sub-accessories-waist" onclick="switchGranularSubCategory('accessories', 'waist')">Waist</div>
+                                    <div class="sub-tab-btn" id="sub-accessories-shoulder" onclick="switchGranularSubCategory('accessories', 'shoulder')">Shoulder</div>
+                                    <div class="sub-tab-btn" id="sub-accessories-front" onclick="switchGranularSubCategory('accessories', 'front')">Front</div>
+                                    <div class="sub-tab-btn" id="sub-accessories-gear" onclick="switchGranularSubCategory('accessories', 'gear')">Gear</div>
+                                </div>
+
+                                <div class="wardrobe-content-pane" id="c-pane-all">
+                                    <div class="pane-inner-title">All Owned Items</div>
+                                    <div class="wardrobe-item-grid" id="customize-all-items-grid"></div>
+                                </div>
+
+                                <div class="wardrobe-content-pane" id="c-pane-avatars">
+                                    <div class="pane-inner-title">My Outfits</div>
+                                    <div class="wardrobe-item-grid" id="customize-saved-avatars-grid">
+                                        <div class="wardrobe-box add-avatar-special-btn" onclick="openAvatarNamingOverlay()">
+                                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M12 5V19M5 12H19" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                                            </svg>
+                                            <span>Add/Edit</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="wardrobe-content-pane active-pane" id="c-pane-granular">
+                                    <div class="pane-header-flex-row">
+                                        <div class="pane-inner-title" id="c-granular-title">Category Items</div>
+                                        <div class="advanced-toggle-text-btn" id="skin-advanced-toggle" style="display:none;" onclick="toggleAdvancedSkinMenuState()">Advanced</div>
+                                    </div>
+                                    
+                                    <div id="skin-menu-dynamic-wrapper" style="width:100%;">
+                                        <div class="wardrobe-item-grid" id="customize-granular-items-grid"></div>
+                                    </div>
+
+                                    <div class="slider-control-dock-panel" id="skin-vibrancy-slider-dock" style="display:none;">
+                                        <div class="slider-labels-flex-row">
+                                            <span>Dark / Shadow</span>
+                                            <span>Vibrant / Pure</span>
+                                        </div>
+                                        <input type="range" min="0" max="100" value="100" class="custom-vibrancy-slider-input" id="skin-vibrancy-range-slider" oninput="handleSkinSliderValueAdjustment(this.value)">
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="avatar-viewport-container" id="avatar-three-canvas-container"></div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+    <script>
+        // Global variables for live runtime context manipulation
+        let updateThreeJSTorsoColorGlobal = null; 
+        let updateThreeJSSkinPartColorGlobal = null;
+        let activeColorHexMemory = 0x3a86ff; 
+        
+        // Advanced structural configuration trackers
+        let isSkinAdvancedModeActive = false;
+        let activeAdvancedPartTabCache = 'all'; // Supported keys: all, head, torso, leftArm, rightArm, leftLeg, rightLeg
+        let currentSliderMultiplierFactor = 1.0;
+        let selectedBaseColorHexMemory = 0xcccccc; // Stores color without slider modifier applied
+
+        // Dedicated granular memory map tracking independent coloring values per part
+        let skinPartsHexMemory = {
+            head: 0xcccccc,
+            torso: 0x3a86ff, // Torso defaults to standard Blue item mapping value setup
+            leftArm: 0xcccccc,
+            rightArm: 0xcccccc,
+            leftLeg: 0xcccccc,
+            rightLeg: 0xcccccc
+        };
+
+        // Simulated Inventory Array Mock Data Model
+        const playerOwnedItemsInventory = [
+            { id: 'item-1', name: 'Classic Blue Torso', hex: 0x3a86ff, equipped: true },
+            { id: 'item-2', name: 'Vibrant Purple Torso', hex: 0x8338ec, equipped: false },
+            { id: 'item-3', name: 'Neon Pink Torso', hex: 0xff006e, equipped: false },
+            { id: 'item-4', name: 'Sunset Orange Torso', hex: 0xfb5607, equipped: false },
+            { id: 'item-5', name: 'Cyber Yellow Torso', hex: 0xffbe0b, equipped: false },
+            { id: 'item-6', name: 'Mint Green Torso', hex: 0x00f5d4, equipped: false },
+            { id: 'item-7', name: 'Lime Blast Torso', hex: 0x70e000, equipped: false },
+            { id: 'item-8', name: 'Default Crimson Torso', hex: 0xd90429, equipped: false }
+        ];
+
+        // Specific Predefined Skin Matrix Array Configurations (24 items arranged gracefully)
+        const skinColorsInventory = [
+            { id: 'skin-1', name: 'Darkest Brown', hex: 0x3c2219 },
+            { id: 'skin-2', name: 'Dark Brown', hex: 0x513023 },
+            { id: 'skin-3', name: 'Brown', hex: 0x663f30 },
+            { id: 'skin-4', name: 'Lighter Brown', hex: 0x7c4e3d },
+            { id: 'skin-5', name: 'Coffee', hex: 0x93604d },
+            { id: 'skin-6', name: 'Tan', hex: 0xa8735f },
+            { id: 'skin-7', name: 'Dark Beige', hex: 0xbe8774 },
+            { id: 'skin-8', name: 'Grey Beige', hex: 0x9c8e87 },
+            { id: 'skin-9', name: 'Beige', hex: 0xd19d89 },
+            { id: 'skin-10', name: 'Light Beige', hex: 0xe2b29f },
+            { id: 'skin-11', name: 'Light Grey', hex: 0xcccccc },
+            { id: 'skin-12', name: 'Red', hex: 0xdf4444 },
+            { id: 'skin-13', name: 'Dark Orange', hex: 0xd66827 },
+            { id: 'skin-14', name: 'Orange', hex: 0xff9933 },
+            { id: 'skin-15', name: 'Light Yellow', hex: 0xffeb75 },
+            { id: 'skin-16', name: 'Lime Green', hex: 0xb3f043 },
+            { id: 'skin-17', name: 'Green', hex: 0x4ddb6d },
+            { id: 'skin-18', name: 'Blue', hex: 0x4ba3e3 },
+            { id: 'skin-19', name: 'Cyan', hex: 0x5ee3df },
+            { id: 'skin-20', name: 'Dark Blue', hex: 0x2b4ca3 },
+            { id: 'skin-21', name: 'Pink', hex: 0xffa6c9 },
+            { id: 'skin-22', name: 'Lilac', hex: 0xd1b3ff },
+            { id: 'skin-23', name: 'Dark Purple', hex: 0x733799 },
+            { id: 'skin-24', name: 'Magenta', hex: 0xdb3ba4 }
+        ];
+
+        // Dynamic Outfits Storage Data Model Wrapper
+        let playerSavedCustomAvatars = [];
+
+        // Global trackers for dynamic category memory mapping
+        let currentPrimaryTabCache = 'body';
+        let currentSubCategoryCache = {
+            body: 'skin',
+            clothing: 'shirts',
+            accessories: 'head'
+        };
+
+        const categoriesData = {
+            "top-trending": { title: "Top Trending", games: [] },
+            "up-and-coming": { title: "Up-and Coming", games: [] },
+            "top-playing": { title: "Top Playing Now", games: [] },
+            "fun-friends": { title: "Fun with Friends", games: [] }
+        };
+
+        Object.keys(categoriesData).forEach(key => {
+            for (let i = 1; i <= 20; i++) {
+                categoriesData[key].games.push({
+                    title: `${categoriesData[key].title} G-${i}`,
+                    link: "https://www.roblox.com",
+                    iconUrl: "", 
+                    likePercent: "93%",
+                    playerCount: "1.8K"
+                });
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedAvatarsFromLocalStorage();
+            buildAndRenderShelves();
+            initThreeJSAvatarViewport();
+            populateCustomizeAllInventoryGrid();
+            renderSavedAvatarsGridPanel();
+
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loading-screen');
+                loadingScreen.classList.add('fade-out');
+            }, 1500);
+
+            detectAndSetDeviceDefaults();
+        });
+
+        // LOCAL STORAGE UTILITY MODULE OPERATIONS
+        function loadSavedAvatarsFromLocalStorage() {
+            try {
+                const storedValue = localStorage.getItem('roblox_clone_saved_avatars');
+                if (storedValue) {
+                    playerSavedCustomAvatars = JSON.parse(storedValue);
+                } else {
+                    playerSavedCustomAvatars = [
+                        { id: 'outfit-default', name: 'Blocky Start', hex: 0x3a86ff, skinMap: null, equipped: true }
+                    ];
+                    saveAvatarsToLocalStorage();
+                }
+            } catch (e) {
+                console.error("Local Storage fallback triggered: ", e);
+                playerSavedCustomAvatars = [{ id: 'outfit-default', name: 'Blocky Start', hex: 0x3a86ff, skinMap: null, equipped: true }];
+            }
+            
+            // Re-apply equipped avatar logic matching active indices block
+            const equippedOutfit = playerSavedCustomAvatars.find(a => a.equipped);
+            if (equippedOutfit) {
+                activeColorHexMemory = equippedOutfit.hex;
+                if (equippedOutfit.skinMap) {
+                    skinPartsHexMemory = Object.assign({}, equippedOutfit.skinMap);
+                } else {
+                    // Reset to grey defaults
+                    skinPartsHexMemory = { head: 0xcccccc, torso: equippedOutfit.hex, leftArm: 0xcccccc, rightArm: 0xcccccc, leftLeg: 0xcccccc, rightLeg: 0xcccccc };
+                }
+                const matchInv = playerOwnedItemsInventory.find(i => i.hex === equippedOutfit.hex);
+                playerOwnedItemsInventory.forEach(i => i.equipped = false);
+                if (matchInv) matchInv.equipped = true;
+            }
+        }
+
+        function saveAvatarsToLocalStorage() {
+            try {
+                localStorage.setItem('roblox_clone_saved_avatars', JSON.stringify(playerSavedCustomAvatars));
+            } catch (e) {
+                console.error("Failed to commit updates to localStorage: ", e);
+            }
+        }
+
+        // Generate Rows of 4 Item Cards inside the "All" Category Content Pane
+        function populateCustomizeAllInventoryGrid() {
+            const gridContainer = document.getElementById('customize-all-items-grid');
+            if (!gridContainer) return;
+            gridContainer.innerHTML = '';
+
+            playerOwnedItemsInventory.forEach(item => {
+                const box = document.createElement('div');
+                box.className = `wardrobe-box ${item.equipped ? 'equipped-item' : ''}`;
+                box.onclick = () => selectEquipTorsoItemAction(item);
+
+                const svgFrame = `
+                    <svg viewBox="0 0 24 24" width="36" height="36" fill="none" style="opacity: 0.85;">
+                        <rect x="7" y="8" width="10" height="10" rx="1.5" fill="#${item.hex.toString(16).padStart(6, '0')}" />
+                        <circle cx="12" cy="4" r="2.5" fill="#cccccc" />
+                        <rect x="3" y="8" width="3.5" height="9" rx="1" fill="#cccccc" />
+                        <rect x="17.5" y="8" width="3.5" height="9" rx="1" fill="#cccccc" />
+                    </svg>
+                `;
+
+                box.innerHTML = `
+                    ${svgFrame}
+                    <div class="wardrobe-box-label">${item.name}</div>
+                `;
+                gridContainer.appendChild(box);
+            });
+        }
+
+        // Generate Outfits inside the "Avatars" Pane List
+        function renderSavedAvatarsGridPanel() {
+            const gridContainer = document.getElementById('customize-saved-avatars-grid');
+            if (!gridContainer) return;
+
+            const actionButton = gridContainer.querySelector('.add-avatar-special-btn');
+            gridContainer.innerHTML = '';
+            gridContainer.appendChild(actionButton);
+
+            playerSavedCustomAvatars.forEach(avatar => {
+                const box = document.createElement('div');
+                box.className = `wardrobe-box ${avatar.equipped ? 'equipped-item' : ''}`;
+                box.onclick = () => selectEquipSavedAvatarOutfitAction(avatar);
+
+                const avatarColorHexStr = avatar.hex.toString(16).padStart(6, '0');
+                const avatarIcon = `
+                    <svg viewBox="0 0 24 24" width="40" height="40" fill="none">
+                        <rect x="7" y="7" width="10" height="9" rx="1" fill="#${avatarColorHexStr}" />
+                        <circle cx="12" cy="3.5" r="2.5" fill="#cccccc" />
+                        <rect x="3.5" y="7" width="3" height="8" rx="1" fill="#cccccc" />
+                        <rect x="17.5" y="7" width="3" height="8" rx="1" fill="#cccccc" />
+                        <rect x="7.5" y="17" width="4" height="6" rx="1" fill="#cccccc" />
+                        <rect x="12.5" y="17" width="4" height="6" rx="1" fill="#cccccc" />
+                    </svg>
+                `;
+
+                box.innerHTML = `
+                    ${avatarIcon}
+                    <div class="wardrobe-box-label" style="font-weight:700; color:#fff;">${avatar.name}</div>
+                `;
+                gridContainer.appendChild(box);
+            });
+        }
+
+        // Utility algorithm generating custom shaded vector hex color values relative to range targets
+        function computeShadedHexOutputColor(baseHex, multiplier) {
+            // Edge calculation criteria processing white amplification boundaries for Light Grey profiles
+            if (baseHex === 0xcccccc) {
+                if (multiplier >= 1.0) {
+                    return 0xffffff; // Full white boundary allocation point
+                } else {
+                    // Standard color scale conversion math operation
+                    let r = Math.round(204 * multiplier);
+                    let g = Math.round(204 * multiplier);
+                    let b = Math.round(204 * multiplier);
+                    return (r << 16) + (g << 8) + b;
+                }
+            }
+
+            let r = (baseHex >> 16) & 255;
+            let g = (baseHex >> 8) & 255;
+            let b = baseHex & 255;
+
+            r = Math.min(255, Math.max(0, Math.round(r * multiplier)));
+            g = Math.min(255, Math.max(0, Math.round(g * multiplier)));
+            b = Math.min(255, Math.max(0, Math.round(b * multiplier)));
+
+            return (r << 16) + (g << 8) + b;
+        }
+
+        // Interactive dynamic slider input execution node
+        function handleSkinSliderValueAdjustment(rangeValue) {
+            // Maps standard slider scale from 0.00 up to peak modifier range 1.00
+            currentSliderMultiplierFactor = parseFloat(rangeValue) / 100.0;
+            
+            if (!isSkinAdvancedModeActive) {
+                // Apply modifications down to standard selected global channel targets
+                let activeModifiedHex = computeShadedHexOutputColor(selectedBaseColorHexMemory, currentSliderMultiplierFactor);
+                
+                // standard execution updates everything except torso elements
+                const affectedParts = ['head', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
+                affectedParts.forEach(p => {
+                    skinPartsHexMemory[p] = activeModifiedHex;
+                    if (typeof updateThreeJSSkinPartColorGlobal === 'function') {
+                        updateThreeJSSkinPartColorGlobal(p, activeModifiedHex);
+                    }
+                });
+            } else {
+                // Advanced tab modifier pipeline tracking operations
+                let activeModifiedHex = computeShadedHexOutputColor(selectedBaseColorHexMemory, currentSliderMultiplierFactor);
+                
+                if (activeAdvancedPartTabCache === 'all') {
+                    const dynamicTargetParts = ['head', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
+                    dynamicTargetParts.forEach(p => {
+                        skinPartsHexMemory[p] = activeModifiedHex;
+                        if (typeof updateThreeJSSkinPartColorGlobal === 'function') {
+                            updateThreeJSSkinPartColorGlobal(p, activeModifiedHex);
+                        }
+                    });
+                } else {
+                    skinPartsHexMemory[activeAdvancedPartTabCache] = activeModifiedHex;
+                    if (typeof updateThreeJSSkinPartColorGlobal === 'function') {
+                        updateThreeJSSkinPartColorGlobal(activeAdvancedPartTabCache, activeModifiedHex);
+                    }
+                }
+            }
+        }
+
+        // UI trigger switching structural layout state variables
+        function toggleAdvancedSkinMenuState() {
+            const toggleBtn = document.getElementById('skin-advanced-toggle');
+            isSkinAdvancedModeActive = !isSkinAdvancedModeActive;
+
+            if (isSkinAdvancedModeActive) {
+                toggleBtn.innerText = "Standard";
+                activeAdvancedPartTabCache = "all"; // Force default validation point configuration specs
+            } else {
+                toggleBtn.innerText = "Advanced";
+            }
+
+            // Trigger canvas rebuilding sequencing
+            renderGranularSubCategoryPaneContent('body', 'skin');
+        }
+
+        // Master UI renderer parsing selection state nodes across wardrobe matrices
+        function renderGranularSubCategoryPaneContent(parentCategory, subCategory) {
+            const wrapperContainer = document.getElementById('skin-menu-dynamic-wrapper');
+            const paneTitle = document.getElementById('c-granular-title');
+            const advancedToggleBtn = document.getElementById('skin-advanced-toggle');
+            const sliderDockPanel = document.getElementById('skin-vibrancy-slider-dock');
+
+            if (!wrapperContainer || !paneTitle) return;
+            wrapperContainer.innerHTML = '';
+            
+            const formattedParent = parentCategory.charAt(0).toUpperCase() + parentCategory.slice(1);
+            const formattedSub = subCategory.charAt(0).toUpperCase() + subCategory.slice(1);
+            paneTitle.innerText = `${formattedParent} ➔ ${formattedSub}`;
+
+            // Handle non-skin tabs
+            if (parentCategory !== 'body' || subCategory !== 'skin') {
+                advancedToggleBtn.style.display = "none";
+                sliderDockPanel.style.display = "none";
+                
+                const normalGrid = document.createElement('div');
+                normalGrid.className = "wardrobe-item-grid";
+                wrapperContainer.appendChild(normalGrid);
+
+                const subTabSeedItems = [
+                    { id: `g-item-1`, name: `${formattedSub} Option Alpha`, hex: 0xffaa00 },
+                    { id: `g-item-2`, name: `${formattedSub} Option Beta`, hex: 0x00ffcc },
+                    { id: `g-item-3`, name: `${formattedSub} Option Gamma`, hex: 0xcc00ff },
+                    { id: `g-item-4`, name: `${formattedSub} Option Delta`, hex: 0xff0055 }
+                ];
+
+                subTabSeedItems.forEach(item => {
+                    const box = document.createElement('div');
+                    const isCurrentlyEquipped = (activeColorHexMemory === item.hex);
+                    box.className = `wardrobe-box ${isCurrentlyEquipped ? 'equipped-item' : ''}`;
+                    box.onclick = () => {
+                        playerOwnedItemsInventory.forEach(i => i.equipped = false);
+                        playerSavedCustomAvatars.forEach(a => a.equipped = false);
+                        activeColorHexMemory = item.hex;
+                        if (typeof updateThreeJSTorsoColorGlobal === 'function') {
+                            updateThreeJSTorsoColorGlobal(item.hex);
+                        }
+                        renderGranularSubCategoryPaneContent(parentCategory, subCategory);
+                        populateCustomizeAllInventoryGrid();
+                        renderSavedAvatarsGridPanel();
+                    };
+
+                    const itemHexStr = item.hex.toString(16).padStart(6, '0');
+                    box.innerHTML = `
+                        <svg viewBox="0 0 24 24" width="36" height="36" fill="none">
+                            <rect x="4" y="4" width="16" height="16" rx="4" fill="#${itemHexStr}" />
+                            <path d="M12 8v8M8 12h8" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <div class="wardrobe-box-label">${item.name}</div>
+                    `;
+                    normalGrid.appendChild(box);
+                });
+                return;
+            }
+
+            // Skin sub-tab layout processing channels
+            advancedToggleBtn.style.display = "block";
+            sliderDockPanel.style.display = "flex";
+
+            // CONDITION A: ADVANCED CORE SKIN CHANNEL SELECTION GRID LAYOUT (Rows of 7)
+            if (isSkinAdvancedModeActive) {
+                const splitViewportFrame = document.createElement('div');
+                splitViewportFrame.className = "advanced-skin-split-viewport";
+                
+                // Left hand sidebar radio controls column stack
+                const radioTabsStack = document.createElement('div');
+                radioTabsStack.className = "advanced-radio-tabs-column";
+                
+                const tabListSchema = [
+                    { key: 'all', label: 'All' },
+                    { key: 'head', label: 'Head' },
+                    { key: 'torso', label: 'Torso' },
+                    { key: 'leftArm', label: 'Left Arm' },
+                    { key: 'rightArm', label: 'Right Arm' },
+                    { key: 'leftLeg', label: 'Left Leg' },
+                    { key: 'rightLeg', label: 'Right Leg' }
+                ];
+
+                tabListSchema.forEach(tabItem => {
+                    const rowItem = document.createElement('div');
+                    rowItem.className = `radio-tab-row-item ${activeAdvancedPartTabCache === tabItem.key ? 'selected-radio' : ''}`;
+                    rowItem.onclick = () => {
+                        activeAdvancedPartTabCache = tabItem.key;
+                        renderGranularSubCategoryPaneContent('body', 'skin');
+                    };
+
+                    rowItem.innerHTML = `
+                        <div class="hollow-radio-circle">
+                            <div class="solid-inner-dot"></div>
+                        </div>
+                        <span class="radio-item-text-label">${tabItem.label}</span>
+                    `;
+                    radioTabsStack.appendChild(rowItem);
+                });
+
+                splitViewportFrame.appendChild(radioTabsStack);
+
+                // Right aligned collection mapping elements to Rows of 7 layout system
+                const advancedSwatchesGrid = document.createElement('div');
+                advancedSwatchesGrid.className = "wardrobe-item-grid skin-advanced-layout";
+                
+                skinColorsInventory.forEach(colorNode => {
+                    const circleBox = document.createElement('div');
+                    
+                    // Validation assessment defining equipment context matching active selections
+                    let isEquippedMatch = false;
+                    if (activeAdvancedPartTabCache === 'all') {
+                        isEquippedMatch = (selectedBaseColorHexMemory === colorNode.hex);
+                    } else {
+                        // Compare against direct contextual references
+                        isEquippedMatch = (skinPartsHexMemory[activeAdvancedPartTabCache] === computeShadedHexOutputColor(colorNode.hex, currentSliderMultiplierFactor));
+                    }
+
+                    circleBox.className = `wardrobe-box circle-swatch ${isEquippedMatch ? 'equipped-item' : ''}`;
+                    circleBox.style.backgroundColor = `#${colorNode.hex.toString(16).padStart(6, '0')}`;
+                    circleBox.title = colorNode.name;
+
+                    circleBox.onclick = () => {
+                        playerSavedCustomAvatars.forEach(a => a.equipped = false);
+                        selectedBaseColorHexMemory = colorNode.hex;
+                        
+                        let runtimeProcessedHex = computeShadedHexOutputColor(colorNode.hex, currentSliderMultiplierFactor);
+                        
+                        if (activeAdvancedPartTabCache === 'all') {
+                            const processingLoopTargets = ['head', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
+                            processingLoopTargets.forEach(partKey => {
+                                skinPartsHexMemory[partKey] = runtimeProcessedHex;
+                                if (typeof updateThreeJSSkinPartColorGlobal === 'function') {
+                                    updateThreeJSSkinPartColorGlobal(partKey, runtimeProcessedHex);
+                                }
+                            });
+                        } else {
+                            skinPartsHexMemory[activeAdvancedPartTabCache] = runtimeProcessedHex;
+                            
+                            // Check if torso or limbs require tracking context assignment rules
+                            if (activeAdvancedPartTabCache === 'torso') {
+                                if (typeof updateThreeJSTorsoColorGlobal === 'function') {
+                                    updateThreeJSTorsoColorGlobal(runtimeProcessedHex);
+                                }
+                            } else {
+                                if (typeof updateThreeJSSkinPartColorGlobal === 'function') {
+                                    updateThreeJSSkinPartColorGlobal(activeAdvancedPartTabCache, runtimeProcessedHex);
+                                }
+                            }
+                        }
+
+                        renderGranularSubCategoryPaneContent('body', 'skin');
+                        renderSavedAvatarsGridPanel();
+                    };
+
+                    advancedSwatchesGrid.appendChild(circleBox);
+                });
+
+                splitViewportFrame.appendChild(advancedSwatchesGrid);
+                wrapperContainer.appendChild(splitViewportFrame);
+            } 
+            // CONDITION B: STANDARD CORE SKIN MENU LAYOUT SYSTEM (Rows of 9)
+            else {
+                const standardSwatchesGrid = document.createElement('div');
+                standardSwatchesGrid.className = "wardrobe-item-grid skin-circles-layout";
+                wrapperContainer.appendChild(standardSwatchesGrid);
+
+                skinColorsInventory.forEach(colorItem => {
+                    const circleBox = document.createElement('div');
+                    const isSkinEquipped = (selectedBaseColorHexMemory === colorItem.hex);
+                    
+                    circleBox.className = `wardrobe-box circle-swatch ${isSkinEquipped ? 'equipped-item' : ''}`;
+                    circleBox.style.backgroundColor = `#${colorItem.hex.toString(16).padStart(6, '0')}`;
+                    circleBox.title = colorItem.name;
+                    
+                    circleBox.onclick = () => {
+                        playerSavedCustomAvatars.forEach(a => a.equipped = false);
+                        selectedBaseColorHexMemory = colorItem.hex;
+                        
+                        let finalCalculatedHex = computeShadedHexOutputColor(colorItem.hex, currentSliderMultiplierFactor);
+                        
+                        const standardBodyLimbs = ['head', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
+                        standardBodyLimbs.forEach(part => {
+                            skinPartsHexMemory[part] = finalCalculatedHex;
+                            if (typeof updateThreeJSSkinPartColorGlobal === 'function') {
+                                updateThreeJSSkinPartColorGlobal(part, finalCalculatedHex);
+                            }
+                        });
+                        
+                        renderGranularSubCategoryPaneContent('body', 'skin');
+                        renderSavedAvatarsGridPanel();
+                    };
+                    
+                    standardSwatchesGrid.appendChild(circleBox);
+                });
+            }
+        }
+
+        // Item Equipment handler logic
+        function selectEquipTorsoItemAction(targetItem) {
+            playerOwnedItemsInventory.forEach(i => i.equipped = false);
+            playerSavedCustomAvatars.forEach(a => a.equipped = false);
+
+            targetItem.equipped = true;
+            activeColorHexMemory = targetItem.hex;
+            skinPartsHexMemory.torso = targetItem.hex;
+
+            if (typeof updateThreeJSTorsoColorGlobal === 'function') {
+                updateThreeJSTorsoColorGlobal(targetItem.hex);
+            }
+
+            populateCustomizeAllInventoryGrid();
+            renderSavedAvatarsGridPanel();
+            
+            if (currentPrimaryTabCache !== 'all' && currentPrimaryTabCache !== 'avatars') {
+                renderGranularSubCategoryPaneContent(currentPrimaryTabCache, currentSubCategoryCache[currentPrimaryTabCache]);
+            }
+        }
+
+        // Outfit Equipment handler logic
+        function selectEquipSavedAvatarOutfitAction(targetAvatar) {
+            playerOwnedItemsInventory.forEach(i => i.equipped = false);
+            playerSavedCustomAvatars.forEach(a => a.equipped = false);
+
+            targetAvatar.equipped = true;
+            activeColorHexMemory = targetAvatar.hex;
+            
+            if (targetAvatar.skinMap) {
+                skinPartsHexMemory = Object.assign({}, targetAvatar.skinMap);
+            } else {
+                // Flash fallback profiles if map array references are blank
+                skinPartsHexMemory = { head: 0xcccccc, torso: targetAvatar.hex, leftArm: 0xcccccc, rightArm: 0xcccccc, leftLeg: 0xcccccc, rightLeg: 0xcccccc };
+            }
+
+            const matchingInvItem = playerOwnedItemsInventory.find(i => i.hex === targetAvatar.hex);
+            if (matchingInvItem) matchingInvItem.equipped = true;
+
+            // Update interactive canvas segments
+            if (typeof updateThreeJSTorsoColorGlobal === 'function') {
+                updateThreeJSTorsoColorGlobal(skinPartsHexMemory.torso);
+            }
+            
+            const limbUpdateTracker = ['head', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
+            limbUpdateTracker.forEach(part => {
+                if (typeof updateThreeJSSkinPartColorGlobal === 'function') {
+                    updateThreeJSSkinPartColorGlobal(part, skinPartsHexMemory[part]);
+                }
+            });
+
+            // Synchronize slider track values matching defaults
+            document.getElementById('skin-vibrancy-range-slider').value = 100;
+            currentSliderMultiplierFactor = 1.0;
+            selectedBaseColorHexMemory = 0xcccccc; // Return calculation memory blocks to standard Light Grey references
+
+            saveAvatarsToLocalStorage();
+            populateCustomizeAllInventoryGrid();
+            renderSavedAvatarsGridPanel();
+
+            if (currentPrimaryTabCache !== 'all' && currentPrimaryTabCache !== 'avatars') {
+                renderGranularSubCategoryPaneContent(currentPrimaryTabCache, currentSubCategoryCache[currentPrimaryTabCache]);
+            }
+        }
+
+        // Overlay Triggers
+        function openAvatarNamingOverlay() {
+            document.getElementById('avatar-name-input').value = '';
+            document.getElementById('avatar-naming-modal').classList.add('display-modal');
+            document.getElementById('avatar-name-input').focus();
+        }
+
+        function closeAvatarNamingOverlay() {
+            document.getElementById('avatar-naming-modal').classList.remove('display-modal');
+        }
+
+        // Save Named Outfit Configuration safely to Persistent Memory structures 
+        function submitSaveNewAvatarOutfit() {
+            const inputField = document.getElementById('avatar-name-input');
+            let textName = inputField.value.trim();
+
+            if (!textName) {
+                textName = "Outfit " + (playerSavedCustomAvatars.length + 1);
+            }
+
+            playerSavedCustomAvatars.forEach(a => a.equipped = false);
+
+            const newOutfitNode = {
+                id: 'outfit-' + Date.now(),
+                name: textName,
+                hex: skinPartsHexMemory.torso, // Keep torso values synced as primary reference parameter
+                skinMap: Object.assign({}, skinPartsHexMemory),
+                equipped: true
+            };
+
+            playerSavedCustomAvatars.push(newOutfitNode);
+            
+            saveAvatarsToLocalStorage();
+            closeAvatarNamingOverlay();
+            renderSavedAvatarsGridPanel();
+        }
+
+        function buildAndRenderShelves() {
+            const masterContainer = document.getElementById('all-charts-shelves');
+            if (!masterContainer) return;
+            masterContainer.innerHTML = '';
+
+            Object.keys(categoriesData).forEach(key => {
+                const category = categoriesData[key];
+                const shelfSection = document.createElement('div');
+                shelfSection.className = "trending-section";
+
+                const titleHeader = `
+                    <div class="friends-title-container">
+                        <span class="friends-text">${category.title}</span>
+                        <div class="chevron-icon">
+                            <svg viewBox="0 0 10 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M2 2L8 8L2 14" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                `;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = "carousel-outer-wrapper";
+
+                const leftButton = `
+                    <button class="carousel-nav-btn left-btn dynamic-arrow" onclick="scrollShelfRow('${key}', 'left')">
+                        <svg viewBox="0 0 10 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 14L2 8L8 2" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                `;
+
+                const rightButton = `
+                    <button class="carousel-nav-btn right-btn dynamic-arrow" onclick="scrollShelfRow('${key}', 'right')">
+                        <svg viewBox="0 0 10 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M2 2L8 8L2 14" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                `;
+
+                const track = document.createElement('div');
+                track.className = "games-grid-display";
+                track.id = `track-id-${key}`;
+
+                category.games.forEach(game => {
+                    const card = document.createElement('a');
+                    card.href = game.link || "#";
+                    card.target = "_blank";
+                    card.className = "game-item-card";
+
+                    card.innerHTML = `
+                        <div class="game-thumbnail-frame"></div>
+                        <div class="game-title-text">${game.title}</div>
+                        <div class="game-stats-row">
+                            <div class="stat-indicator-group">
+                                <div class="stat-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                                <span class="stat-label-value">${game.likePercent}</span>
+                            </div>
+                        </div>
+                    `;
+                    track.appendChild(card);
+                });
+
+                shelfSection.innerHTML = titleHeader;
+                wrapper.innerHTML = leftButton;
+                wrapper.appendChild(track);
+                wrapper.innerHTML += rightButton;
+                shelfSection.appendChild(wrapper);
+                masterContainer.appendChild(shelfSection);
+            });
+        }
+
+        /* =========================================================================
+           --- THREE.JS WEBGL REALTIME AVATAR VIEWPORT SYSTEM ---
+           ========================================================================= */
+        function initThreeJSAvatarViewport() {
+            const frameContainer = document.getElementById('avatar-three-canvas-container');
+            if (!frameContainer) return;
+
+            const PALETTE = {
+                floorColor: 0x181818 
+            };
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a0a); 
+
+            const width = frameContainer.clientWidth;
+            const height = frameContainer.clientHeight;
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            frameContainer.appendChild(renderer.render2 = renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+            const sunLight = new THREE.DirectionalLight(0xffffff, 0.85);
+            sunLight.position.set(10, 30, 15);
+            scene.add(sunLight);
+
+            const floorMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(100, 100), 
+                new THREE.MeshPhongMaterial({ color: PALETTE.floorColor, roughness: 0.8 })
+            );
+            floorMesh.rotation.x = -Math.PI / 2;
+            floorMesh.position.y = -2.5; 
+            scene.add(floorMesh);
+
+            const charPivotAnchor = new THREE.Group();
+            charPivotAnchor.position.set(3, 0.5, 0); 
+            scene.add(charPivotAnchor);
+
+            function createBevelPartMesh(w, h, d, hexColor) {
+                const b = 0.05; 
+                const shape = new THREE.Shape();
+                const x = -w / 2, y = -h / 2;
+                
+                shape.moveTo(x + b, y);
+                shape.lineTo(x + w - b, y);
+                shape.quadraticCurveTo(x + w, y, x + w, y + b);
+                shape.lineTo(x + w, y + h - b);
+                shape.quadraticCurveTo(x + w, y + h, x + w - b, y + h);
+                shape.lineTo(x + b, y + h);
+                shape.quadraticCurveTo(x, y + h, x, y + h - b);
+                shape.lineTo(x, y + b);
+                shape.quadraticCurveTo(x, y, x + b, y);
+
+                const extrudeSettings = { depth: d - (b * 2), bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 2 };
+                const geometry = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+                geometry.center();
+                const mesh = new THREE.Mesh(geometry, new THREE.MeshPhongMaterial({ color: hexColor }));
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                return mesh;
+            }
+
+            // Torso part initialization logic
+            const torsoMesh = createBevelPartMesh(2, 2, 1, skinPartsHexMemory.torso);
+            torsoMesh.position.y = 0;
+            charPivotAnchor.add(torsoMesh);
+
+            // Separate and track structural components mappings
+            const partMeshesObjectMap = {
+                torso: torsoMesh,
+                leftArm: createBevelPartMesh(1, 2, 1, skinPartsHexMemory.leftArm),
+                rightArm: createBevelPartMesh(1, 2, 1, skinPartsHexMemory.rightArm),
+                leftLeg: createBevelPartMesh(1, 2, 1, skinPartsHexMemory.leftLeg),
+                rightLeg: createBevelPartMesh(1, 2, 1, skinPartsHexMemory.rightLeg)
+            };
+
+            // Set positions and anchor extremities meshes to container root group nodes
+            partMeshesObjectMap.leftArm.position.set(-1.55, 0, 0);
+            partMeshesObjectMap.rightArm.position.set(1.55, 0, 0);
+            partMeshesObjectMap.leftLeg.position.set(-0.55, -2, 0);
+            partMeshesObjectMap.rightLeg.position.set(0.55, -2, 0);
+
+            Object.keys(partMeshesObjectMap).forEach(key => {
+                if(key !== 'torso') charPivotAnchor.add(partMeshesObjectMap[key]);
+            });
+
+            const headPoints = [
+                new THREE.Vector2(0, -0.75), new THREE.Vector2(0.63, -0.75), new THREE.Vector2(0.75, -0.63),
+                new THREE.Vector2(0.75, 0.63), new THREE.Vector2(0.63, 0.75), new THREE.Vector2(0, 0.75)
+            ];
+            const headMesh = new THREE.Mesh(new THREE.LatheGeometry(headPoints, 32), new THREE.MeshPhongMaterial({ color: skinPartsHexMemory.head }));
+            headMesh.position.y = 1.8;
+            charPivotAnchor.add(headMesh);
+            partMeshesObjectMap.head = headMesh;
+            
+            const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.2, 0.1), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+            eyeL.position.set(-0.22, 0.1, 0.77);
+            const eyeR = eyeL.clone(); eyeR.position.x = 0.22;
+            headMesh.add(eyeL, eyeR);
+
+            const smileSplinePoints = [];
+            for (let i = 0; i <= 10; i++) {
+                const alpha = (i / 10) * Math.PI;
+                smileSplinePoints.push(new THREE.Vector3(Math.cos(alpha) * 0.26, -Math.sin(alpha) * 0.18 - 0.15, 0.76));
+            }
+            headMesh.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(smileSplinePoints), 20, 0.035, 8, false), new THREE.MeshBasicMaterial({ color: 0x000000 })));
+
+            // Global updater callback hooks supporting pinpoint localized array injections
+            updateThreeJSTorsoColorGlobal = function(newHexColor) {
+                if (partMeshesObjectMap.torso && partMeshesObjectMap.torso.material) {
+                    partMeshesObjectMap.torso.material.color.setHex(newHexColor);
+                }
+            };
+
+            updateThreeJSSkinPartColorGlobal = function(partKey, freshHexColor) {
+                let targetMesh = partMeshesObjectMap[partKey];
+                if (targetMesh && targetMesh.material) {
+                    targetMesh.material.color.setHex(freshHexColor);
+                }
+            };
+
+            // Force rendering refresh initialization passes syncing values
+            Object.keys(partMeshesObjectMap).forEach(k => {
+                updateThreeJSSkinPartColorGlobal(k, skinPartsHexMemory[k]);
+            });
+
+            let camTargetPosition = new THREE.Vector3(2.5, -0.2, 0); 
+            let yawAngle = -0.35, pitchAngle = 0.05, currentRadius = 11.5; 
+
+            function updateCameraSpaceCoordinates() {
+                camera.position.x = camTargetPosition.x + currentRadius * Math.sin(yawAngle) * Math.cos(pitchAngle);
+                camera.position.y = camTargetPosition.y + currentRadius * Math.sin(pitchAngle);
+                camera.position.z = camTargetPosition.z + currentRadius * Math.cos(yawAngle) * Math.cos(pitchAngle);
+                camera.lookAt(camTargetPosition);
+            }
+            updateCameraSpaceCoordinates();
+
+            let activeMouseState = -1, prevX = 0, prevY = 0;
+            frameContainer.addEventListener('mousedown', (e) => { activeMouseState = e.button; prevX = e.clientX; prevY = e.clientY; });
+            window.addEventListener('mousemove', (e) => {
+                if (activeMouseState === -1) return;
+                const dX = e.clientX - prevX, dY = e.clientY - prevY;
+                if (activeMouseState === 0) yawAngle -= dX * 0.007;
+                else if (activeMouseState === 2) {
+                    const sideVector = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), yawAngle);
+                    camTargetPosition.addScaledVector(sideVector, -dX * 0.015);
+                    camTargetPosition.y += dY * 0.015;
+                }
+                prevX = e.clientX; prevY = e.clientY; updateCameraSpaceCoordinates();
+            });
+            window.addEventListener('mouseup', () => { activeMouseState = -1; });
+            frameContainer.addEventListener('wheel', (e) => { currentRadius = THREE.MathUtils.clamp(currentRadius + e.deltaY * 0.015, 4.5, 25); updateCameraSpaceCoordinates(); }, { passive: true });
+            frameContainer.addEventListener('contextmenu', (e) => e.preventDefault()); 
+
+            const resizeObserver = new ResizeObserver(() => {
+                camera.aspect = frameContainer.clientWidth / frameContainer.clientHeight; camera.updateProjectionMatrix();
+                renderer.setSize(frameContainer.clientWidth, frameContainer.clientHeight); updateCameraSpaceCoordinates();
+            });
+            resizeObserver.observe(frameContainer);
+
+            function frameTick() { requestAnimationFrame(frameTick); renderer.render(scene, camera); }
+            frameTick();
+        }
+
+        function scrollShelfRow(categoryKey, direction) {
+            const track = document.getElementById(`track-id-${categoryKey}`);
+            if (track) track.scrollLeft += (direction === 'left' ? -510 : 510);
+        }
+
+        function switchView(targetView) {
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active-view'));
+            document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+            const targetP = document.getElementById(`view-${targetView}`);
+            const targetT = document.getElementById(`tab-${targetView}`);
+            if(targetP && targetT) { targetP.classList.add('active-view'); targetT.classList.add('active'); }
+        }
+
+        function switchEditorPrimaryTab(primaryTabKey) {
+            document.querySelectorAll('.editor-tab-button').forEach(btn => btn.classList.remove('selected-subtab'));
+            document.querySelectorAll('.market-custom-root-view').forEach(view => view.classList.remove('active-root'));
+            document.getElementById(`subtab-${primaryTabKey}`).classList.add('selected-subtab');
+            document.getElementById(`root-view-${primaryTabKey}`).classList.add('active-root');
+        }
+
+        function switchMarketplaceSubTab(categoryLabel) {
+            document.getElementById('root-view-marketplace').querySelectorAll('.category-tab-btn').forEach(btn => btn.classList.remove('active-category'));
+            document.getElementById(`m-cat-${categoryLabel}`).classList.add('active-category');
+            document.getElementById('m-pane-title').innerText = `${categoryLabel.toUpperCase()} Items`;
+        }
+
+        // DEDICATED CONTROLLER ROUTINES FOR CORE MAIN SUB-TABS
+        function switchCustomizeSubTab(categoryLabel) {
+            currentPrimaryTabCache = categoryLabel;
+            const container = document.getElementById('root-view-customize');
+            container.querySelectorAll('.category-tab-btn').forEach(btn => btn.classList.remove('active-category'));
+            document.getElementById(`c-cat-${categoryLabel}`).classList.add('active-category');
+
+            // Collapse all sub-tab rows by default
+            document.getElementById('substrip-body').classList.remove('active-substrip');
+            document.getElementById('substrip-clothing').classList.remove('active-substrip');
+            document.getElementById('substrip-accessories').classList.remove('active-substrip');
+
+            // Hide standard top-level container views
+            document.getElementById('c-pane-all').classList.remove('active-pane');
+            document.getElementById('c-pane-avatars').classList.remove('active-pane');
+            document.getElementById('c-pane-granular').classList.remove('active-pane');
+
+            if (categoryLabel === 'all') {
+                document.getElementById('c-pane-all').classList.add('active-pane');
+            } else if (categoryLabel === 'avatars') {
+                document.getElementById('c-pane-avatars').classList.add('active-pane');
+            } else {
+                const subStrip = document.getElementById(`substrip-${categoryLabel}`);
+                if (subStrip) subStrip.classList.add('active-substrip');
+                
+                const activeTargetSubTab = currentSubCategoryCache[categoryLabel];
+                switchGranularSubCategory(categoryLabel, activeTargetSubTab);
+            }
+        }
+
+        // DEEP GRANULAR SUB-CATEGORY INTERACTIVE MANAGER CHANNELS
+        function switchGranularSubCategory(parentCategory, subCategoryKey) {
+            currentSubCategoryCache[parentCategory] = subCategoryKey;
+            
+            const stripContainer = document.getElementById(`substrip-${parentCategory}`);
+            if (stripContainer) {
+                stripContainer.querySelectorAll('.sub-tab-btn').forEach(btn => btn.classList.remove('active-subtab'));
+                const targetBtn = document.getElementById(`sub-${parentCategory}-${subCategoryKey}`);
+                if (targetBtn) targetBtn.classList.add('active-subtab');
+            }
+
+            document.getElementById('c-pane-all').classList.remove('active-pane');
+            document.getElementById('c-pane-avatars').classList.remove('active-pane');
+            
+            const granularPane = document.getElementById('c-pane-granular');
+            granularPane.classList.add('active-pane');
+
+            renderGranularSubCategoryPaneContent(parentCategory, subCategoryKey);
+        }
+
+        function detectAndSetDeviceDefaults() {
+            const ua = navigator.userAgent.toLowerCase();
+            const width = window.innerWidth || document.documentElement.clientWidth;
+            let detectedDevice = "Computer";
+
+            if (/ipad|tablet|playbook|silk/i.test(ua) || (width >= 768 && /mobile|iphone|android/i.test(ua))) {
+                detectedDevice = "Standard Tablet";
+            } else if (/mobile|iphone|ipod|android|blackberry|windows phone/i.test(ua)) {
+                detectedDevice = "Standard Phone";
+            } else {
+                document.querySelectorAll('.dynamic-arrow').forEach(btn => { btn.style.display = 'flex'; btn.classList.add('desktop-active'); });
+            }
+
+            document.querySelectorAll('.device-select').forEach(select => { select.value = detectedDevice; });
+        }
+/**
+ * Persists avatar state to a remote server.
+ * Replace 'YOUR_API_ENDPOINT' with your actual server URL.
+ */
+async function saveAvatarToCloud(avatarState, userId = 'default_user') {
+    try {
+        const response = await fetch('https://YOUR_API_ENDPOINT/update-avatar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                userId: userId,
+                avatarState: avatarState, // The skinPartsHexMemory object
+                timestamp: new Date().toISOString()
+            })
+        });
+        if (!response.ok) throw new Error('Failed to sync to cloud');
+        console.log("Avatar synced successfully.");
+    } catch (error) {
+        console.error("Cloud Sync Error:", error);
+    }
+}
+
+/**
+ * Retrieves the latest avatar state from the remote server.
+ */
+async function fetchAvatarFromCloud(userId = 'default_user') {
+    try {
+        const response = await fetch(`https://YOUR_API_ENDPOINT/get-avatar?userId=${userId}`);
+        if (!response.ok) throw new Error('Could not fetch avatar');
+        const data = await response.json();
+        return data.avatarState;
+    } catch (error) {
+        console.error("Cloud Fetch Error:", error);
+        return null;
+    }
+}
+    </script>
+</body>
+</html>
