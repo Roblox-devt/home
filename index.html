@@ -69,7 +69,7 @@
             justify-content: flex-start;
             gap: 25px;
             flex-shrink: 0;
-            z-index: 100; /* Ensures side dock is always clickable over the pop-up */
+            z-index: 100;
             position: relative;
         }
 
@@ -427,7 +427,7 @@
             display: flex;
             flex-direction: column;
             width: 150px;
-            cursor: pointer; /* Makes it feel clickable */
+            cursor: pointer; 
             flex-shrink: 0;
             text-decoration: none;
         }
@@ -534,13 +534,13 @@
            GAME DETAIL OVERLAY (POP-UP) STYLES
            ================================================================================= */
         #game-detail-overlay {
-            position: fixed; /* Fixed to viewport to avoid clipping issues */
+            position: fixed; 
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
             background-color: #0E1011;
-            z-index: 90; /* Sits below the side dock (which is 100) */
+            z-index: 90; 
             display: none;
             flex-direction: column;
             overflow: hidden;
@@ -563,7 +563,7 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            z-index: 20;
+            z-index: 30;
             transition: background-color 0.2s ease;
         }
 
@@ -576,49 +576,127 @@
             height: 16px;
         }
 
+        /* Sticky top bar that appears on scroll */
+        #sticky-top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #191B1D; 
+            display: flex;
+            align-items: center;
+            padding-left: 20px; 
+            z-index: 20;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+            border-bottom: 1px solid #2F3136;
+        }
+
+        #sticky-top-bar.visible {
+            transform: translateY(0);
+        }
+
+        /* Returned to original rectangular shape with rounded corners */
+        .detail-play-btn {
+            margin-top: 20px;
+            width: 220px;
+            height: 48px;
+            background-color: #0084ff; 
+            border: none;
+            border-radius: 12px; 
+            color: #FFFFFF;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .detail-play-btn:hover {
+            background-color: #0072d4;
+        }
+
+        .detail-play-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: #FFFFFF; 
+            margin-left: 4px; 
+        }
+
+        #sticky-top-bar .detail-play-btn {
+            margin-top: 0;
+            width: 100px;
+            height: 36px;
+            border-radius: 8px;
+        }
+
+        #sticky-top-bar .detail-play-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Parallax Wrapper for Banner */
+        .parallax-banner-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 400px; 
+            overflow: hidden;
+            z-index: 0; 
+            pointer-events: none;
+        }
+
         .game-detail-banner {
             width: 100%;
-            height: 300px; /* Long image behind everything */
+            height: 100%;
             background-color: #191B1D;
             background-size: cover;
             background-position: center;
-            flex-shrink: 0;
-            position: relative;
+            position: absolute;
+            top: 0;
+            left: 0;
+            will-change: transform; 
         }
 
+        /* Gradient Overlay */
         .game-detail-banner::after {
             content: '';
             position: absolute;
             bottom: 0;
             left: 0;
             right: 0;
-            height: 100px;
+            height: 200px;
             background: linear-gradient(to bottom, transparent, #0E1011);
         }
 
         .detail-scroll-area {
+            position: relative;
             flex-grow: 1;
             overflow-y: auto;
             scroll-behavior: smooth;
             -webkit-overflow-scrolling: touch;
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* IE 10+ */
+            scrollbar-width: none; 
+            -ms-overflow-style: none; 
+            z-index: 1;
         }
 
         .detail-scroll-area::-webkit-scrollbar {
-            display: none; /* Invisible scrollbar Chrome/Safari */
+            display: none; 
         }
 
         .detail-content-wrapper {
-            max-width: 800px; /* Slimmer than full screen */
+            max-width: 800px; 
             width: 100%;
-            margin: -80px auto 0 auto; /* Pull up slightly over banner */
+            margin: 180px auto 0 auto; 
             padding: 0 40px 40px 40px;
             display: flex;
             flex-direction: column;
             gap: 25px;
             position: relative;
-            z-index: 5;
+            z-index: 5; 
         }
 
         .detail-header-row {
@@ -656,55 +734,26 @@
         .detail-creator {
             font-size: 16px;
             font-weight: 400;
-            color: #AAAEB3; /* Smaller light gray text */
+            color: #AAAEB3; 
         }
 
         .detail-maturity {
             font-size: 14px;
             font-weight: 400;
-            color: #AAAEB3; /* Slightly smaller text same color */
+            color: #AAAEB3; 
             margin-top: 2px;
-        }
-
-        .detail-play-btn {
-            margin-top: 20px;
-            width: 220px;
-            height: 48px;
-            background-color: #0084ff; /* Blue button */
-            border: none;
-            border-radius: 12px; /* Rounded rectangle */
-            color: #FFFFFF;
-            font-size: 18px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            transition: background-color 0.2s ease;
-            font-family: 'Roboto', sans-serif;
-        }
-
-        .detail-play-btn:hover {
-            background-color: #0072d4;
-        }
-
-        .detail-play-btn svg {
-            width: 20px;
-            height: 20px;
-            fill: #FFFFFF; /* White play icon */
         }
 
         .detail-section-header {
             font-family: 'Open Sans', sans-serif;
             font-size: 20px;
             font-weight: 700;
-            color: #FFFFFF; /* Bold white header */
+            color: #FFFFFF; 
         }
 
         .detail-desc-text {
             font-size: 15px;
-            color: #AAAEB3; /* Smaller light gray text */
+            color: #AAAEB3; 
             line-height: 1.6;
             white-space: pre-wrap;
         }
@@ -880,19 +929,29 @@
         </div>
     </div>
 
-    <!-- Game Detail Pop-up Overlay (Moved to root level to fix clipping issues) -->
+    <!-- Game Detail Pop-up Overlay -->
     <div id="game-detail-overlay">
+        <!-- Sticky Top Bar Appears on Scroll -->
+        <div id="sticky-top-bar">
+            <button class="detail-play-btn" onclick="handlePlayClick()">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+            </button>
+        </div>
+
         <div class="detail-back-btn" onclick="closeGameDetail()">
             <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
             </svg>
         </div>
-        <div class="game-detail-banner" id="detail-banner"></div>
         
-        <div class="detail-scroll-area">
+        <div class="detail-scroll-area" onscroll="handleDetailScroll()">
+            <!-- Parallax Banner -->
+            <div class="parallax-banner-wrapper">
+                <div class="game-detail-banner" id="detail-banner"></div>
+            </div>
+            
             <div class="detail-content-wrapper">
-                
                 <div class="detail-header-row">
                     <div class="detail-game-icon" id="detail-icon"></div>
                     <div class="detail-title-group">
@@ -901,7 +960,6 @@
                         <div class="detail-maturity" id="detail-maturity"></div>
                         <button class="detail-play-btn" id="detail-play-btn" onclick="handlePlayClick()">
                             <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
-                            Play
                         </button>
                     </div>
                 </div>
@@ -932,7 +990,6 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
@@ -958,16 +1015,13 @@
            - contentMaturity:  The text shown next to "Content Maturity" in the Information table (placeholder "Mild").
            - developer:        The text shown next to "Developer" in the Information table (placeholder "Creator").
            - serverSize:       The text shown next to "Server Size" in the Information table (placeholder "1").
-
-           Example of a fully edited game:
-           { title: "My Awesome Game", iconUrl: "https://link.com/icon.png", likePercent: "98%", playerCount: "50K", bannerUrl: "https://link.com/banner.jpg", creator: "RobloxMan", maturity: "Maturity: Minimal * All Ages", playLink: "https://roblox.com", description: "This is the best game ever. Play it now!", visits: "10.5M", contentMaturity: "Minimal", developer: "RobloxMan Studios", serverSize: "12" }
            ========================================================================================= */
         const categoriesData = {
             "top-trending": {
                 title: "Top Trending",
                 games: [
-                    { title: "Sword Fighting Bot", iconUrl: "", likePercent: "95%", playerCount: "12.5K", bannerUrl: "https://tr.rbxcdn.com/180DAY-4404a2ebd53da77923575f3f0fc17dc6/768/432/Image/Webp/noFilter", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "https://roblox-devt.github.io/games-134991879-Sword-Fighting-Bot/", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
-                    { title: "Trending Game 2", iconUrl: "", likePercent: "92%", playerCount: "8.3K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
+                    { title: "Build a Hideout and Sword Fight", iconUrl: "https://tr.rbxcdn.com/180DAY-dfbe08b3593f6f3092d52fab93cdd316/256/256/Image/Webp/noFilter", likePercent: "80%", playerCount: "9", bannerUrl: "https://tr.rbxcdn.com/180DAY-6b34b9ac99bd28ea907f1d88c6c18bfd/768/432/Image/Webp/noFilter", creator: "Build | Official", maturity: "Maturity: Mild", playLink: "monkeyworm-tech.github.io/BAHASF/", description: "Welcome to Build - an immersive game where your imagination comes to life! Unleash your creativity, battle opponents, and earn kills to unlock better gear!", visits: "27.2M+", contentMaturity: "Mild", developer: "Build | Official", serverSize: "9" },
+                    { title: "Sword Fighting Bot", iconUrl: "", likePercent: "80%", playerCount: "1", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
                     { title: "Trending Game 3", iconUrl: "", likePercent: "88%", playerCount: "15.2K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
                     { title: "Trending Game 4", iconUrl: "", likePercent: "91%", playerCount: "6.7K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
                     { title: "Trending Game 5", iconUrl: "", likePercent: "87%", playerCount: "9.1K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
@@ -1129,7 +1183,6 @@
                     const card = document.createElement('div');
                     card.className = "game-item-card";
                     
-                    // Using inline onclick attribute to GUARANTEE the click event fires
                     card.setAttribute('onclick', `openGameDetail('${key}', ${gameIndex})`);
 
                     const iconStyle = game.iconUrl ? `background-image: url('${game.iconUrl}');` : `background-image: url('${PLACEHOLDER_ICON}');`;
@@ -1169,8 +1222,16 @@
             const game = categoriesData[catKey].games[gameIdx];
             currentDetailGame = game;
 
-            // Fill banner and icon (with placeholders)
+            // Reset scroll state
+            const scrollArea = document.querySelector('.detail-scroll-area');
+            const stickyBar = document.getElementById('sticky-top-bar');
             const banner = document.getElementById('detail-banner');
+            
+            if (scrollArea) scrollArea.scrollTop = 0;
+            if (stickyBar) stickyBar.classList.remove('visible');
+            if (banner) banner.style.transform = 'translateY(0px)';
+
+            // Fill banner and icon (with placeholders)
             const bannerUrl = game.bannerUrl ? game.bannerUrl : PLACEHOLDER_BANNER;
             banner.style.backgroundImage = `url('${bannerUrl}')`;
 
@@ -1201,15 +1262,50 @@
 
             // Display overlay
             document.getElementById('game-detail-overlay').classList.add('active');
-            document.querySelector('.detail-scroll-area').scrollTop = 0;
         }
 
         function closeGameDetail() {
             document.getElementById('game-detail-overlay').classList.remove('active');
         }
 
+        // Handle Parallax and Sticky Bar on Scroll
+        function handleDetailScroll() {
+            const scrollArea = document.querySelector('.detail-scroll-area');
+            const banner = document.getElementById('detail-banner');
+            const playBtn = document.getElementById('detail-play-btn');
+            const stickyBar = document.getElementById('sticky-top-bar');
+            
+            if (!scrollArea || !banner || !playBtn || !stickyBar) return;
+
+            const scrollTop = scrollArea.scrollTop;
+
+            // Parallax effect: Move banner slower than scroll
+            banner.style.transform = `translateY(${scrollTop * 0.4}px)`;
+
+            // Sticky bar toggle: If original play button bottom goes above the top of the screen (minus sticky bar height)
+            const rect = playBtn.getBoundingClientRect();
+            if (rect.bottom < 70) {
+                stickyBar.classList.add('visible');
+            } else {
+                stickyBar.classList.remove('visible');
+            }
+        }
+
         // --- Home Continue Section Logic ---
         let recentlyPlayedGames = []; 
+
+        // Load saved games on startup
+        function loadContinueGames() {
+            try {
+                const saved = localStorage.getItem('roblox_continue_games');
+                if (saved) {
+                    recentlyPlayedGames = JSON.parse(saved);
+                    renderContinueSection();
+                }
+            } catch (e) {
+                console.error("Failed to load continue games:", e);
+            }
+        }
 
         function handlePlayClick() {
             if (currentDetailGame) {
@@ -1217,14 +1313,23 @@
                 recentlyPlayedGames = recentlyPlayedGames.filter(g => g.title !== currentDetailGame.title);
                 // Add to front (left side of array)
                 recentlyPlayedGames.unshift(currentDetailGame);
+                
+                // Save to local storage to persist on reload
+                try {
+                    localStorage.setItem('roblox_continue_games', JSON.stringify(recentlyPlayedGames));
+                } catch (e) {
+                    console.error("Failed to save continue games:", e);
+                }
+
                 renderContinueSection();
                 
-                // Open link in new tab
+                // Redirect current page instead of opening a new tab
                 if (currentDetailGame.playLink && currentDetailGame.playLink !== "#") {
-                    window.open(currentDetailGame.playLink, '_blank');
+                    window.location.href = currentDetailGame.playLink;
                 }
                 
                 // Close pop-up and send user to the home page to see it added
+                // (Only executes if playLink is "#" or empty)
                 closeGameDetail();
                 switchView('home');
             }
@@ -1354,6 +1459,7 @@
         // Initialization
         window.addEventListener('DOMContentLoaded', () => {
             buildAndRenderShelves();
+            loadContinueGames(); // Load any saved games from previous sessions
 
             // Loading screen set to exactly 2.5 seconds across all devices
             setTimeout(() => {
