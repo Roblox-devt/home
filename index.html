@@ -621,7 +621,7 @@
             width: 24px;
             height: 24px;
             fill: #FFFFFF; 
-            margin-left: 4px; /* Optical alignment */
+            margin-left: 4px; 
         }
 
         #sticky-top-bar .detail-play-btn {
@@ -669,11 +669,24 @@
             scrollbar-width: none; 
             -ms-overflow-style: none; 
             z-index: 1;
-            will-change: transform; /* For pull-to-reveal */
+            will-change: transform; 
         }
 
         .detail-scroll-area::-webkit-scrollbar {
             display: none; 
+        }
+
+        /* Solid background below the gradient to hide the banner completely */
+        .detail-scroll-area::before {
+            content: '';
+            position: absolute;
+            top: 180px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #0E1011;
+            z-index: 3;
+            pointer-events: none;
         }
 
         /* Gradient starts above text and moves with scroll content */
@@ -1013,6 +1026,8 @@
            - creator:          The text under the title in the popup (placeholder "Creator").
            - maturity:         The text under the creator in the popup (placeholder "Maturity: Mild * Ages 16+").
            - playLink:         The website link opened when the blue "Play" button is clicked.
+                                IMPORTANT: Make sure to use the FULL URL (e.g., "https://www.roblox.com/games/123")
+                                If you only use "games/123", it will append to your current URL instead of redirecting.
            - description:      The description text in the popup. Leave it as "" to HIDE the description section entirely!
            - visits:           The text shown next to "Visits" in the Information table (placeholder "0").
            - contentMaturity:  The text shown next to "Content Maturity" in the Information table (placeholder "Mild").
@@ -1023,8 +1038,8 @@
             "top-trending": {
                 title: "Top Trending",
                 games: [
-                    { title: "Build a Hideout and Sword Fight", iconUrl: "", likePercent: "95%", playerCount: "12.5K", bannerUrl: "https://tr.rbxcdn.com/180DAY-6b34b9ac99bd28ea907f1d88c6c18bfd/768/432/Image/Webp/noFilter", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "games-134991879-Sword-Fighting-Bot/", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
-                    { title: "Trending Game 2", iconUrl: "", likePercent: "92%", playerCount: "8.3K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
+                    { title: "Build a Hideout and Sword Fight", iconUrl: "https://tr.rbxcdn.com/180DAY-dfbe08b3593f6f3092d52fab93cdd316/256/256/Image/Webp/noFilter", likePercent: "80%", playerCount: "9", bannerUrl: "https://tr.rbxcdn.com/180DAY-b0805ccdec14d9194c666704b55ba614/768/432/Image/Webp/noFilter", creator: "Build | Official", maturity: "Maturity: Mild", playLink: "https://roblox-devt.github.io/games-5332805908-Build-a-Hideout-and-Sword-Fight/", description: "Welcome to Build - an immersive game where your imagination comes to life! Unleash your creativity, battle opponents, and earn kills to unlock better gear!", visits: "27.2M+", contentMaturity: "Mild", developer: "Build | Official", serverSize: "9" },
+                    { title: "Sword Fighting Bot", iconUrl: "https://tr.rbxcdn.com/180DAY-3e43d42c42ac8c7774c0352f7b2a58da/256/256/Image/Webp/noFilter", likePercent: "80%", playerCount: "1", bannerUrl: "https://tr.rbxcdn.com/180DAY-4404a2ebd53da77923575f3f0fc17dc6/768/432/Image/Webp/noFilter", creator: "Auzer", maturity: "Maturity: Mild * Ages 16+", playLink: "https://roblox-devt.github.io/games-134991879-Sword-Fighting-Bot/", description: "", visits: "558.4K+", contentMaturity: "Mild", developer: "Auzer", serverSize: "20" },
                     { title: "Trending Game 3", iconUrl: "", likePercent: "88%", playerCount: "15.2K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
                     { title: "Trending Game 4", iconUrl: "", likePercent: "91%", playerCount: "6.7K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
                     { title: "Trending Game 5", iconUrl: "", likePercent: "87%", playerCount: "9.1K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
@@ -1239,7 +1254,7 @@
             const { scrollTop } = scrollArea;
 
             // Scrolling UP (e.deltaY < 0) at the top
-            if (e.deltaY < 0 && scrollTop === 0) {
+            if (e.deltaY < 0 && scrollTop <= 1) {
                 e.preventDefault();
                 pullDistance += -e.deltaY * 0.4;
                 pullDistance = Math.min(pullDistance, 250);
@@ -1268,17 +1283,16 @@
 
         // Touch pull logic for mobile
         scrollArea.addEventListener('touchstart', function(e) {
-            if (scrollArea.scrollTop === 0) {
-                touchStartY = e.touches[0].clientY;
-                isTouching = true;
-            }
+            touchStartY = e.touches[0].clientY;
+            isTouching = true;
         }, { passive: true });
 
         scrollArea.addEventListener('touchmove', function(e) {
             if (!isTouching) return;
             const touchCurrentY = e.touches[0].clientY;
             const diff = touchCurrentY - touchStartY;
-            if (diff > 0) {
+            
+            if (diff > 0 && scrollArea.scrollTop <= 1) {
                 e.preventDefault();
                 pullDistance = Math.min(diff * 0.5, 250);
                 applyPullTransform();
@@ -1286,6 +1300,7 @@
                 e.preventDefault();
                 pullDistance = Math.max(0, pullDistance + diff * 0.5);
                 applyPullTransform();
+                touchStartY = touchCurrentY; 
             }
         }, { passive: false });
 
@@ -1408,6 +1423,7 @@
                 renderContinueSection();
                 
                 // Redirect current page instead of opening a new tab
+                // IMPORTANT: Always use the full URL (e.g., "https://www.roblox.com/games/123") in your code!
                 if (currentDetailGame.playLink && currentDetailGame.playLink !== "#") {
                     window.location.href = currentDetailGame.playLink;
                 }
