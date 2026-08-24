@@ -597,7 +597,6 @@
             transform: translateY(0);
         }
 
-        /* Returned to original rectangular shape with rounded corners */
         .detail-play-btn {
             margin-top: 20px;
             width: 220px;
@@ -622,7 +621,7 @@
             width: 24px;
             height: 24px;
             fill: #FFFFFF; 
-            margin-left: 4px; 
+            margin-left: 4px; /* Optical alignment */
         }
 
         #sticky-top-bar .detail-play-btn {
@@ -661,17 +660,6 @@
             will-change: transform; 
         }
 
-        /* Gradient Overlay */
-        .game-detail-banner::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 200px;
-            background: linear-gradient(to bottom, transparent, #0E1011);
-        }
-
         .detail-scroll-area {
             position: relative;
             flex-grow: 1;
@@ -681,10 +669,23 @@
             scrollbar-width: none; 
             -ms-overflow-style: none; 
             z-index: 1;
+            will-change: transform; /* For pull-to-reveal */
         }
 
         .detail-scroll-area::-webkit-scrollbar {
             display: none; 
+        }
+
+        /* Gradient starts above text and moves with scroll content */
+        #detail-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 220px;
+            background: linear-gradient(to bottom, transparent, #0E1011 180px);
+            z-index: 4;
+            pointer-events: none;
         }
 
         .detail-content-wrapper {
@@ -945,12 +946,14 @@
             </svg>
         </div>
         
-        <div class="detail-scroll-area" onscroll="handleDetailScroll()">
-            <!-- Parallax Banner -->
-            <div class="parallax-banner-wrapper">
-                <div class="game-detail-banner" id="detail-banner"></div>
-            </div>
-            
+        <div class="parallax-banner-wrapper">
+            <div class="game-detail-banner" id="detail-banner"></div>
+        </div>
+
+        <div class="detail-scroll-area" id="detail-scroll-area" onscroll="handleDetailScroll()">
+            <!-- Gradient Layer that moves with content -->
+            <div id="detail-gradient"></div>
+
             <div class="detail-content-wrapper">
                 <div class="detail-header-row">
                     <div class="detail-game-icon" id="detail-icon"></div>
@@ -1020,8 +1023,8 @@
             "top-trending": {
                 title: "Top Trending",
                 games: [
-                    { title: "Build a Hideout and Sword Fight", iconUrl: "https://tr.rbxcdn.com/180DAY-dfbe08b3593f6f3092d52fab93cdd316/256/256/Image/Webp/noFilter", likePercent: "80%", playerCount: "9", bannerUrl: "https://tr.rbxcdn.com/180DAY-6b34b9ac99bd28ea907f1d88c6c18bfd/768/432/Image/Webp/noFilter", creator: "Build | Official", maturity: "Maturity: Mild", playLink: "monkeyworm-tech.github.io/BAHASF/", description: "Welcome to Build - an immersive game where your imagination comes to life! Unleash your creativity, battle opponents, and earn kills to unlock better gear!", visits: "27.2M+", contentMaturity: "Mild", developer: "Build | Official", serverSize: "9" },
-                    { title: "Sword Fighting Bot", iconUrl: "", likePercent: "80%", playerCount: "1", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
+                    { title: "Build a Hideout and Sword Fight", iconUrl: "", likePercent: "95%", playerCount: "12.5K", bannerUrl: "https://tr.rbxcdn.com/180DAY-6b34b9ac99bd28ea907f1d88c6c18bfd/768/432/Image/Webp/noFilter", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "games-134991879-Sword-Fighting-Bot/", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
+                    { title: "Trending Game 2", iconUrl: "", likePercent: "92%", playerCount: "8.3K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
                     { title: "Trending Game 3", iconUrl: "", likePercent: "88%", playerCount: "15.2K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
                     { title: "Trending Game 4", iconUrl: "", likePercent: "91%", playerCount: "6.7K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
                     { title: "Trending Game 5", iconUrl: "", likePercent: "87%", playerCount: "9.1K", bannerUrl: "", creator: "Creator", maturity: "Maturity: Mild * Ages 16+", playLink: "#", description: "", visits: "0", contentMaturity: "Mild", developer: "Creator", serverSize: "1" },
@@ -1217,17 +1220,97 @@
 
         // --- Game Detail Pop-up Logic ---
         let currentDetailGame = null;
+        const scrollArea = document.getElementById('detail-scroll-area');
+
+        // Pull-to-reveal variables
+        let pullDistance = 0;
+        let wheelTimeout = null;
+        let touchStartY = 0;
+        let isTouching = false;
+
+        function applyPullTransform() {
+            if (!scrollArea) return;
+            scrollArea.style.transform = `translateY(${pullDistance}px)`;
+            scrollArea.style.transition = pullDistance === 0 ? 'transform 0.3s ease' : 'none';
+        }
+
+        // Mouse wheel pull logic
+        scrollArea.addEventListener('wheel', function(e) {
+            const { scrollTop } = scrollArea;
+
+            // Scrolling UP (e.deltaY < 0) at the top
+            if (e.deltaY < 0 && scrollTop === 0) {
+                e.preventDefault();
+                pullDistance += -e.deltaY * 0.4;
+                pullDistance = Math.min(pullDistance, 250);
+                applyPullTransform();
+                
+                clearTimeout(wheelTimeout);
+                wheelTimeout = setTimeout(() => {
+                    pullDistance = 0;
+                    applyPullTransform();
+                }, 150);
+            } 
+            // Scrolling DOWN (e.deltaY > 0) while pulled
+            else if (e.deltaY > 0 && pullDistance > 0) {
+                e.preventDefault();
+                pullDistance -= e.deltaY * 0.4;
+                pullDistance = Math.max(0, pullDistance);
+                applyPullTransform();
+                
+                clearTimeout(wheelTimeout);
+                wheelTimeout = setTimeout(() => {
+                    pullDistance = 0;
+                    applyPullTransform();
+                }, 150);
+            }
+        }, { passive: false });
+
+        // Touch pull logic for mobile
+        scrollArea.addEventListener('touchstart', function(e) {
+            if (scrollArea.scrollTop === 0) {
+                touchStartY = e.touches[0].clientY;
+                isTouching = true;
+            }
+        }, { passive: true });
+
+        scrollArea.addEventListener('touchmove', function(e) {
+            if (!isTouching) return;
+            const touchCurrentY = e.touches[0].clientY;
+            const diff = touchCurrentY - touchStartY;
+            if (diff > 0) {
+                e.preventDefault();
+                pullDistance = Math.min(diff * 0.5, 250);
+                applyPullTransform();
+            } else if (pullDistance > 0 && diff < 0) {
+                e.preventDefault();
+                pullDistance = Math.max(0, pullDistance + diff * 0.5);
+                applyPullTransform();
+            }
+        }, { passive: false });
+
+        scrollArea.addEventListener('touchend', function() {
+            if (isTouching && pullDistance > 0) {
+                pullDistance = 0;
+                applyPullTransform();
+            }
+            isTouching = false;
+        });
 
         function openGameDetail(catKey, gameIdx) {
             const game = categoriesData[catKey].games[gameIdx];
             currentDetailGame = game;
 
-            // Reset scroll state
-            const scrollArea = document.querySelector('.detail-scroll-area');
+            // Reset scroll and pull state
+            pullDistance = 0;
+            if (scrollArea) {
+                scrollArea.scrollTop = 0;
+                scrollArea.style.transform = 'translateY(0px)';
+                scrollArea.style.transition = 'none';
+            }
+            
             const stickyBar = document.getElementById('sticky-top-bar');
             const banner = document.getElementById('detail-banner');
-            
-            if (scrollArea) scrollArea.scrollTop = 0;
             if (stickyBar) stickyBar.classList.remove('visible');
             if (banner) banner.style.transform = 'translateY(0px)';
 
@@ -1270,7 +1353,6 @@
 
         // Handle Parallax and Sticky Bar on Scroll
         function handleDetailScroll() {
-            const scrollArea = document.querySelector('.detail-scroll-area');
             const banner = document.getElementById('detail-banner');
             const playBtn = document.getElementById('detail-play-btn');
             const stickyBar = document.getElementById('sticky-top-bar');
@@ -1279,8 +1361,10 @@
 
             const scrollTop = scrollArea.scrollTop;
 
-            // Parallax effect: Move banner slower than scroll
-            banner.style.transform = `translateY(${scrollTop * 0.4}px)`;
+            // Parallax effect: Move banner slower than scroll (only if not actively pulled)
+            if (pullDistance === 0) {
+                banner.style.transform = `translateY(${scrollTop * 0.4}px)`;
+            }
 
             // Sticky bar toggle: If original play button bottom goes above the top of the screen (minus sticky bar height)
             const rect = playBtn.getBoundingClientRect();
